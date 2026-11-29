@@ -1,0 +1,34 @@
+# Everything listed here stays out of the build context: faster builds, smaller images, no secrets.
+
+# Build output (the image builds its own)
+**/bin/
+**/obj/
+**/publish/
+
+# Local databases: the container keeps its own on a volume
+**/*.db
+**/*.db-shm
+**/*.db-wal
+
+# Secrets and local settings
+.env
+.env.*
+**/*.user
+Properties/launchSettings.json
+
+# Version control, editors and OS files
+.git/
+.gitignore
+.vs/
+.vscode/
+.idea/
+**/.DS_Store
+
+# Not needed to build or run the app
+Dockerfile
+.dockerignore
+compose*.yaml
+docs/
+tools/
+**/logs/
+*.md

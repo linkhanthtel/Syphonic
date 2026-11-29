@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Syphonic.Data;
@@ -47,6 +48,21 @@ builder.Services.AddScoped<ReviewService>();
 // Singleton = one shared instance: the country file is read once and never changes.
 builder.Services.AddSingleton<CountryData>();
 
+// Sign-in cookies are encrypted with "data protection" keys. By default they live in a folder that a
+// container loses on every restart, which would sign everyone out after each deploy. When a keys
+// folder is configured (the Docker image sets one on the data volume), keep them there instead.
+var keysPath = builder.Configuration["DataProtection:KeysPath"];
+if (!string.IsNullOrWhiteSpace(keysPath))
+{
+    builder.Services.AddDataProtection()
+        .SetApplicationName("Syphonic")
+        .PersistKeysToFileSystem(new DirectoryInfo(keysPath));
+}
+
+// GET /healthz answers "Healthy" when the app is up and the database can be reached.
+builder.Services.AddHealthChecks()
+    .AddCheck<DatabaseHealthCheck>("database");
+
 builder.Services.AddControllers();
 builder.Services.AddRazorPages(options =>
 {
@@ -73,6 +89,7 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapHealthChecks("/healthz");
 app.MapControllers();
 app.MapRazorPages();
 

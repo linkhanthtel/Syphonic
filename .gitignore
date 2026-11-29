@@ -14,3 +14,6 @@
 
 **/logs/
 **/publish/
+
+# Docker: local secrets for docker compose (copy .env.example to .env)
+.env
